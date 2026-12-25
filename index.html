@@ -1,0 +1,1756 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="format-detection" content="telephone=no" />
+  <title>冰雪公主（无锡）自助点单</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background-color: #F5EFE2;
+      color: #4A3528;
+      font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Helvetica Neue', 'Microsoft YaHei', sans-serif;
+      font-size: 14px;
+      line-height: 1.4;
+      overscroll-behavior: none;
+    }
+
+    /* 手机全屏，电脑端自动居中显示为手机宽度 */
+    .app-shell {
+      position: relative;
+      width: 100%;
+      max-width: 480px;
+      height: 100vh;
+      height: 100dvh;
+      margin: 0 auto;
+      background-color: #FFFDF7;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 0 36px rgba(92, 61, 46, 0.12);
+    }
+
+    .flex-row { display: flex; align-items: center; }
+    .flex-between { display: flex; align-items: center; justify-content: space-between; }
+    .flex-center { display: flex; align-items: center; justify-content: center; }
+    .hidden { display: none !important; }
+    .text-ellipsis {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* ========== 点单主视图 ========== */
+    #orderView {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .header-card {
+      background: linear-gradient(180deg, #FFF6D6 0%, #FFFBF0 100%);
+      padding: 12px 14px 10px;
+      border-bottom: 1px solid #F3E5C2;
+      flex-shrink: 0;
+    }
+
+    .shop-row { margin-bottom: 8px; }
+
+    .shop-logo {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      object-fit: cover;
+      border: 2px solid #F6D88C;
+      margin-right: 10px;
+      flex-shrink: 0;
+      background-color: #FFF;
+    }
+
+    .shop-name {
+      font-size: 17px;
+      font-weight: 700;
+      color: #4A3528;
+      line-height: 1.25;
+    }
+
+    .shop-sub {
+      font-size: 11px;
+      color: #8C6E58;
+      margin-top: 2px;
+    }
+
+    .notice-btn {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background-color: #FF6B81;
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 600;
+      flex-shrink: 0;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(255, 107, 129, 0.25);
+    }
+
+    .notice-ticker {
+      display: flex;
+      align-items: center;
+      background-color: #FFF0F2;
+      border: 1px solid #FFD1D9;
+      border-radius: 8px;
+      padding: 6px 10px;
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+
+    .notice-tag {
+      background-color: #FF6B81;
+      color: #FFFFFF;
+      font-size: 10px;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 4px;
+      margin-right: 7px;
+      flex-shrink: 0;
+    }
+
+    .notice-preview {
+      flex: 1;
+      font-size: 11px;
+      color: #B03A4E;
+      min-width: 0;
+    }
+
+    .notice-arrow {
+      font-size: 11px;
+      color: #FF6B81;
+      margin-left: 6px;
+      flex-shrink: 0;
+    }
+
+    .search-box {
+      background-color: #FFFFFF;
+      border: 1px solid #EFE2C4;
+      border-radius: 999px;
+      padding: 6px 12px;
+    }
+
+    .search-icon {
+      font-size: 13px;
+      margin-right: 6px;
+    }
+
+    .search-input {
+      flex: 1;
+      border: none;
+      outline: none;
+      background: transparent;
+      font-size: 13px;
+      color: #4A3528;
+      min-width: 0;
+    }
+
+    .search-input::placeholder {
+      color: #B6A392;
+      font-size: 12px;
+    }
+
+    .search-clear {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background-color: #DFD3C3;
+      color: #FFFFFF;
+      font-size: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-left: 6px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* 主体双栏区 */
+    .main-body {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      overflow: hidden;
+    }
+
+    .cat-sidebar {
+      width: 90px;
+      height: 100%;
+      overflow-y: auto;
+      background-color: #FBF5E6;
+      border-right: 1px solid #F0E4C8;
+      flex-shrink: 0;
+    }
+
+    .cat-item {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 15px 6px;
+      border-bottom: 1px solid #F4EBD4;
+      color: #7D6250;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .cat-item.active {
+      background-color: #FFFDF7;
+      color: #4A3528;
+      font-weight: 700;
+    }
+
+    .cat-active-bar {
+      position: absolute;
+      left: 0;
+      top: 12px;
+      bottom: 12px;
+      width: 4px;
+      border-radius: 0 4px 4px 0;
+      background-color: #FF6B81;
+    }
+
+    .cat-icon {
+      width: 30px;
+      height: 30px;
+      margin-bottom: 4px;
+    }
+
+    .cat-name { font-size: 13px; }
+    .cat-sub { font-size: 10px; color: #A68D7A; margin-top: 2px; font-weight: 400; }
+
+    .cat-badge {
+      position: absolute;
+      top: 7px;
+      right: 7px;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background-color: #FF6B81;
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .dish-scroll {
+      flex: 1;
+      height: 100%;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 0 11px 118px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 2px 8px;
+    }
+
+    .section-title { font-size: 15px; font-weight: 700; color: #4A3528; }
+    .section-badge {
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      margin-left: 6px;
+      font-weight: 600;
+    }
+    .section-sub { font-size: 11px; color: #9E8775; }
+
+    .dish-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .dish-card {
+      display: flex;
+      background-color: #FFFFFF;
+      border-radius: 12px;
+      padding: 9px;
+      box-shadow: 0 2px 8px rgba(92, 61, 46, 0.05);
+      border: 1px solid #F5ECDA;
+    }
+
+    .dish-thumb-wrap {
+      width: 76px;
+      height: 76px;
+      border-radius: 9px;
+      overflow: hidden;
+      margin-right: 10px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .dish-thumb {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .dish-placeholder {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .dish-placeholder-icon {
+      width: 36px;
+      height: 36px;
+      margin-bottom: 3px;
+    }
+
+    .dish-placeholder-tag {
+      font-size: 10px;
+      font-weight: 600;
+    }
+
+    .dish-info {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .dish-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: #4A3528;
+      line-height: 1.3;
+      cursor: pointer;
+    }
+
+    .dish-cat-pill {
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      margin-left: 5px;
+      vertical-align: middle;
+      font-weight: 600;
+    }
+
+    .dish-remark {
+      font-size: 11px;
+      color: #8E7664;
+      line-height: 1.4;
+      margin-top: 3px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .dish-bottom { margin-top: 6px; }
+
+    .dish-price {
+      color: #FF5268;
+      display: flex;
+      align-items: baseline;
+    }
+
+    .price-symbol { font-size: 12px; font-weight: 700; }
+    .price-num { font-size: 18px; font-weight: 800; margin: 0 1px; }
+    .price-num.large { font-size: 24px; }
+    .price-unit { font-size: 11px; color: #9E8775; }
+
+    /* 步进器 */
+    .stepper { display: flex; align-items: center; gap: 7px; }
+
+    .step-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .step-btn.lg { width: 30px; height: 30px; font-size: 20px; }
+    .step-btn.sm { width: 23px; height: 23px; font-size: 15px; }
+
+    .step-btn.minus {
+      background-color: #FFF5F6;
+      color: #FF6B81;
+      border: 1.5px solid #FF6B81;
+    }
+
+    .step-btn.plus {
+      background-color: #FF6B81;
+      color: #FFFFFF;
+      box-shadow: 0 2px 6px rgba(255, 107, 129, 0.3);
+    }
+
+    .step-num {
+      min-width: 20px;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 700;
+      color: #4A3528;
+    }
+
+    .empty-search {
+      text-align: center;
+      padding: 60px 20px;
+      color: #9E8775;
+      font-size: 13px;
+    }
+
+    /* 底部悬浮购物车 */
+    .cart-dock {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 20;
+      padding: 0 10px calc(10px + env(safe-area-inset-bottom));
+      background: linear-gradient(180deg, rgba(255, 253, 247, 0) 0%, #FFFDF7 30%);
+    }
+
+    .rule-strip {
+      background-color: #FFF3D1;
+      color: #8A5A19;
+      font-size: 11px;
+      text-align: center;
+      padding: 5px 10px;
+      border-radius: 10px 10px 0 0;
+      margin: 0 8px;
+      border: 1px solid #F4DF9F;
+      border-bottom: none;
+    }
+
+    .rule-strip.rule-met {
+      background-color: #E8F8EF;
+      color: #1F7A4D;
+      border-color: #B9E8CE;
+    }
+
+    .cart-bar {
+      background-color: #3D2B22;
+      color: #FFFFFF;
+      border-radius: 999px;
+      padding: 7px 8px 7px 12px;
+      box-shadow: 0 6px 18px rgba(61, 43, 34, 0.26);
+    }
+
+    .cart-bar-left {
+      flex: 1;
+      min-width: 0;
+      cursor: pointer;
+    }
+
+    .cart-icon-wrap {
+      position: relative;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background-color: #5A4236;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-right: 10px;
+      flex-shrink: 0;
+      font-size: 21px;
+    }
+
+    .cart-icon-wrap.has-items { background-color: #FFD166; }
+
+    .cart-count-badge {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background-color: #FF5268;
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #3D2B22;
+    }
+
+    .cart-price-info { flex: 1; min-width: 0; }
+    .cart-total-row { display: flex; align-items: baseline; }
+    .cart-total-label { font-size: 11px; color: #E8D7C8; }
+    .cart-total-symbol { font-size: 13px; font-weight: 700; color: #FFD166; }
+    .cart-total-num { font-size: 20px; font-weight: 800; color: #FFD166; }
+    .cart-empty-text { font-size: 13px; color: #D9C8BA; font-weight: 600; }
+    .cart-sub-tip {
+      font-size: 10px;
+      color: #C7B2A2;
+      margin-top: 1px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .checkout-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 7px 18px;
+      border-radius: 999px;
+      margin-left: 8px;
+      flex-shrink: 0;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .checkout-btn.active {
+      background: linear-gradient(135deg, #FF7B89 0%, #FF5268 100%);
+      color: #FFFFFF;
+    }
+
+    .checkout-btn.disabled {
+      background-color: #695348;
+      color: #BBA89B;
+    }
+
+    .checkout-sub { font-size: 10px; font-weight: 400; opacity: 0.92; }
+
+    /* ========== 通用弹窗 ========== */
+    .modal-mask {
+      position: absolute;
+      inset: 0;
+      background-color: rgba(42, 27, 20, 0.56);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .modal-mask.bottom-align {
+      align-items: flex-end;
+      padding: 0;
+    }
+
+    /* 购前须知弹窗 */
+    .notice-modal {
+      width: 100%;
+      max-width: 340px;
+      background-color: #FFFDF7;
+      border-radius: 18px;
+      padding: 20px 18px 18px;
+      border: 2px solid #F6DC93;
+      box-shadow: 0 12px 32px rgba(42, 27, 20, 0.28);
+    }
+
+    .notice-modal-title {
+      text-align: center;
+      font-size: 19px;
+      font-weight: 800;
+      color: #D93B54;
+    }
+
+    .notice-modal-shop {
+      text-align: center;
+      font-size: 12px;
+      color: #8C6E58;
+      margin: 4px 0 14px;
+    }
+
+    .notice-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      background-color: #FFFFFF;
+      border-radius: 12px;
+      padding: 13px;
+      border: 1px solid #F2E4C4;
+    }
+
+    .notice-item {
+      display: flex;
+      font-size: 13px;
+      line-height: 1.5;
+      color: #4A3528;
+    }
+
+    .notice-item.highlight { color: #C92A42; font-weight: 600; }
+    .notice-dot { margin-right: 6px; flex-shrink: 0; }
+
+    .notice-modal-tip {
+      font-size: 11px;
+      color: #7D6250;
+      line-height: 1.5;
+      margin: 12px 2px 14px;
+      text-align: center;
+    }
+
+    .notice-confirm-btn {
+      background: linear-gradient(135deg, #FF7B89 0%, #FF5268 100%);
+      color: #FFFFFF;
+      text-align: center;
+      font-size: 15px;
+      font-weight: 700;
+      padding: 12px 0;
+      border-radius: 999px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    /* 购物车抽屉 */
+    .cart-drawer {
+      width: 100%;
+      background-color: #FFFDF7;
+      border-radius: 18px 18px 0 0;
+      padding-bottom: env(safe-area-inset-bottom);
+      max-height: 75vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .drawer-header {
+      padding: 15px 16px 12px;
+      border-bottom: 1px solid #F0E4CC;
+    }
+
+    .drawer-title { font-size: 16px; font-weight: 700; color: #4A3528; }
+    .drawer-count { font-size: 12px; color: #9E8775; }
+    .clear-btn { font-size: 13px; color: #9E8775; padding: 4px 8px; cursor: pointer; }
+
+    .drawer-list {
+      max-height: 45vh;
+      overflow-y: auto;
+      padding: 0 16px;
+    }
+
+    .drawer-item {
+      padding: 12px 0;
+      border-bottom: 1px solid #F5ECDA;
+    }
+
+    .drawer-item-name { font-size: 14px; font-weight: 600; color: #4A3528; }
+    .drawer-item-meta { font-size: 11px; color: #9E8775; margin-top: 3px; }
+
+    .drawer-footer {
+      padding: 12px 16px 15px;
+      background-color: #FFF8E6;
+      border-top: 1px solid #F0E2BE;
+    }
+
+    .drawer-sum { font-size: 14px; font-weight: 700; color: #4A3528; }
+    .drawer-dryice { font-size: 11px; color: #C76A1A; margin-top: 2px; }
+    .drawer-dryice.ok { color: #1F7A4D; }
+
+    .drawer-go-btn {
+      background: linear-gradient(135deg, #FF7B89 0%, #FF5268 100%);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 10px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    /* 商品详情弹窗 */
+    .detail-modal {
+      position: relative;
+      width: 100%;
+      max-width: 330px;
+      background-color: #FFFFFF;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 12px 32px rgba(42, 27, 20, 0.3);
+    }
+
+    .detail-close {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 2;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background-color: rgba(0, 0, 0, 0.38);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .detail-img-wrap { width: 100%; height: 190px; }
+    .detail-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .detail-placeholder {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .detail-placeholder-icon { width: 64px; height: 64px; margin-bottom: 6px; }
+    .detail-placeholder-text { font-size: 14px; font-weight: 700; }
+
+    .detail-body { padding: 14px 16px 18px; }
+    .detail-cat-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+    .detail-title { font-size: 18px; font-weight: 800; color: #4A3528; }
+    .detail-remark-box {
+      background-color: #FFFBF0;
+      border: 1px solid #F3E5C2;
+      border-radius: 8px;
+      padding: 9px 11px;
+      margin: 10px 0 14px;
+      font-size: 12px;
+      line-height: 1.5;
+      color: #5C4435;
+    }
+
+    /* ========== 小票截图清单视图 ========== */
+    #summaryView {
+      height: 100%;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      background-color: #FFF8E6;
+      padding: 12px 13px 96px;
+    }
+
+    #summaryView.clean-mode {
+      padding-bottom: 24px;
+    }
+
+    .top-tip {
+      background-color: #FFF0F2;
+      border: 1px solid #FFD1D9;
+      border-radius: 10px;
+      padding: 8px 11px;
+      margin-bottom: 12px;
+    }
+
+    .top-tip-text {
+      font-size: 12px;
+      color: #B03A4E;
+      font-weight: 600;
+      flex: 1;
+    }
+
+    .clean-toggle {
+      font-size: 11px;
+      color: #FFFFFF;
+      background-color: #FF6B81;
+      padding: 5px 11px;
+      border-radius: 999px;
+      margin-left: 8px;
+      flex-shrink: 0;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .exit-clean-bar {
+      text-align: center;
+      font-size: 11px;
+      color: #8C6E58;
+      background-color: rgba(255, 255, 255, 0.78);
+      padding: 6px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+      cursor: pointer;
+    }
+
+    .receipt-card {
+      background-color: #FFFFFF;
+      border-radius: 15px;
+      padding: 18px 15px 16px;
+      box-shadow: 0 4px 16px rgba(92, 61, 46, 0.08);
+      border: 1.5px solid #F4E4BE;
+    }
+
+    .receipt-header { text-align: center; }
+    .receipt-shop { font-size: 20px; font-weight: 800; color: #4A3528; }
+    .receipt-account { font-size: 12px; color: #8C6E58; margin-top: 3px; }
+    .receipt-time { font-size: 11px; color: #A68D7A; margin-top: 4px; }
+
+    .receipt-divider {
+      position: relative;
+      display: flex;
+      align-items: center;
+      margin: 14px -15px;
+      height: 16px;
+    }
+
+    .circle-left, .circle-right {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background-color: #FFF8E6;
+      flex-shrink: 0;
+    }
+
+    .circle-left { margin-left: -8px; border-right: 1.5px solid #F4E4BE; }
+    .circle-right { margin-right: -8px; border-left: 1.5px solid #F4E4BE; }
+    .dashed-line { flex: 1; border-top: 1.5px dashed #EBDAB4; margin: 0 6px; }
+
+    .rule-banner {
+      font-size: 12px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      margin-bottom: 13px;
+      line-height: 1.45;
+      font-weight: 600;
+    }
+
+    .rule-banner.met {
+      background-color: #E8F8EF;
+      color: #1F7A4D;
+      border: 1px solid #B9E8CE;
+    }
+
+    .rule-banner.unmet {
+      background-color: #FFF4E5;
+      color: #C25E00;
+      border: 1px solid #FFD6A5;
+    }
+
+    .table-head {
+      font-size: 12px;
+      color: #9E8775;
+      padding-bottom: 8px;
+      border-bottom: 1.5px solid #F5ECDA;
+    }
+
+    .table-row {
+      padding: 10px 0;
+      border-bottom: 1px dashed #F2E8D4;
+    }
+
+    .col-name { flex: 1; padding-right: 8px; min-width: 0; }
+    .col-qty { width: 92px; display: flex; justify-content: center; align-items: center; flex-shrink: 0; }
+    .col-total { width: 62px; text-align: right; font-size: 14px; font-weight: 700; color: #4A3528; flex-shrink: 0; }
+    .table-head .col-total { font-size: 12px; font-weight: 400; color: #9E8775; }
+
+    .row-title { font-size: 14px; font-weight: 600; color: #4A3528; line-height: 1.35; }
+    .row-unit-price { font-size: 11px; color: #9E8775; margin-top: 2px; }
+    .clean-qty { font-size: 14px; font-weight: 600; color: #5C4435; }
+
+    .totals-section {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1.5px solid #F5ECDA;
+    }
+
+    .sum-row { margin-bottom: 7px; font-size: 13px; }
+    .sum-label { color: #7D6250; }
+    .sum-val { color: #4A3528; font-weight: 600; }
+    .sum-val.free { color: #1F7A4D; }
+    .sum-val.fee { color: #D93B54; }
+    .sum-val.warn { color: #C25E00; font-size: 12px; }
+
+    .grand-total-row {
+      margin-top: 10px;
+      padding: 11px 12px;
+      background-color: #FFF9EB;
+      border: 1px solid #F5DFAC;
+      border-radius: 10px;
+    }
+
+    .grand-label { font-size: 15px; font-weight: 800; color: #4A3528; }
+    .grand-freight { font-size: 11px; color: #8C6E58; }
+    .grand-price { color: #FF4D67; display: flex; align-items: baseline; }
+    .grand-symbol { font-size: 14px; font-weight: 700; }
+    .grand-num { font-size: 26px; font-weight: 800; margin-left: 1px; }
+
+    .remark-section {
+      margin-top: 13px;
+      padding-top: 11px;
+      border-top: 1px dashed #EBDAB4;
+    }
+
+    .remark-label { font-size: 13px; font-weight: 700; color: #5C4435; margin-bottom: 6px; }
+    .remark-input {
+      width: 100%;
+      min-height: 58px;
+      background-color: #FFFDF7;
+      border: 1px solid #EEDDB8;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 13px;
+      color: #4A3528;
+      font-family: inherit;
+      resize: vertical;
+      outline: none;
+    }
+
+    .remark-static {
+      background-color: #FFFDF7;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 13px;
+      color: #4A3528;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+
+    .receipt-footer-note {
+      margin-top: 14px;
+      padding-top: 10px;
+      border-top: 1px dashed #EBDAB4;
+      font-size: 11px;
+      color: #9E8775;
+      line-height: 1.65;
+    }
+
+    .bottom-actions {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: #FFFFFF;
+      border-top: 1px solid #F0E4CC;
+      padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+      box-shadow: 0 -4px 14px rgba(92, 61, 46, 0.06);
+      z-index: 30;
+    }
+
+    .action-row { display: flex; gap: 8px; }
+    .btn-secondary, .btn-copy, .btn-primary {
+      text-align: center;
+      padding: 11px 0;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      user-select: none;
+    }
+    .btn-secondary { flex: 0.9; background-color: #F6EFE2; color: #5C4435; }
+    .btn-copy { flex: 1.1; background-color: #FFF0F2; color: #FF5268; border: 1.5px solid #FFB3C0; }
+    .btn-primary { flex: 1.2; background: linear-gradient(135deg, #FF7B89 0%, #FF5268 100%); color: #FFFFFF; }
+
+    /* Toast 提示 */
+    .toast {
+      position: absolute;
+      left: 50%;
+      top: 46%;
+      transform: translate(-50%, -50%);
+      background-color: rgba(42, 27, 20, 0.85);
+      color: #FFFFFF;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 13px;
+      z-index: 999;
+      pointer-events: none;
+      text-align: center;
+      max-width: 80%;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ========== 点单主页面 ========== -->
+    <div id="orderView">
+      <div class="header-card">
+        <div class="shop-row flex-between">
+          <div class="flex-row" style="min-width: 0;">
+            <img id="shopAvatar" class="shop-logo" src="./images/avatar.jpg" alt="冰雪公主" />
+            <div style="min-width: 0;">
+              <div id="shopName" class="shop-name"></div>
+              <div id="shopSub" class="shop-sub text-ellipsis"></div>
+            </div>
+          </div>
+          <div class="notice-btn" onclick="openNoticeModal()">购前须知</div>
+        </div>
+
+        <div class="notice-ticker" onclick="openNoticeModal()">
+          <span class="notice-tag">须知</span>
+          <span class="notice-preview text-ellipsis">60元起买(干冰+15元) 或 30个起买(包干冰) · 运费自理 · 2-3天发货</span>
+          <span class="notice-arrow">详情 ›</span>
+        </div>
+
+        <div class="search-box flex-row">
+          <span class="search-icon">🔍</span>
+          <input id="searchInput" class="search-input" type="text" placeholder="搜口味或造型，如：榴莲、芒果、大麻花..." oninput="onSearchInput(this.value)" />
+          <div id="searchClear" class="search-clear hidden" onclick="clearSearch()">✕</div>
+        </div>
+      </div>
+
+      <div class="main-body">
+        <div id="catSidebar" class="cat-sidebar"></div>
+        <div id="dishScroll" class="dish-scroll"></div>
+      </div>
+
+      <!-- 底部购物车 -->
+      <div class="cart-dock">
+        <div id="ruleStrip" class="rule-strip"></div>
+        <div class="cart-bar flex-between">
+          <div class="cart-bar-left flex-row" onclick="toggleCartDrawer()">
+            <div id="cartIconWrap" class="cart-icon-wrap">
+              <span>🛒</span>
+              <span id="cartCountBadge" class="cart-count-badge hidden">0</span>
+            </div>
+            <div class="cart-price-info">
+              <div id="cartMainPrice"></div>
+              <div id="cartSubTip" class="cart-sub-tip"></div>
+            </div>
+          </div>
+          <div id="checkoutBtn" class="checkout-btn disabled" onclick="goToSummary()">
+            <span>选好了</span>
+            <span class="checkout-sub">去截图清单</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== 小票截图清单页 ========== -->
+    <div id="summaryView" class="hidden">
+      <div id="summaryTopTip" class="top-tip flex-between">
+        <div class="top-tip-text">📸 请截图下方清单发给店主下单，无需线上付款</div>
+        <div class="clean-toggle" onclick="toggleCleanMode()">纯净截图</div>
+      </div>
+
+      <div id="exitCleanBar" class="exit-clean-bar hidden" onclick="toggleCleanMode()">
+        已隐藏编辑按钮，现在可直接截图 · 点此返回编辑
+      </div>
+
+      <div class="receipt-card">
+        <div class="receipt-header">
+          <div id="rcShopName" class="receipt-shop"></div>
+          <div id="rcAccount" class="receipt-account"></div>
+          <div id="rcTime" class="receipt-time"></div>
+        </div>
+
+        <div class="receipt-divider">
+          <div class="circle-left"></div>
+          <div class="dashed-line"></div>
+          <div class="circle-right"></div>
+        </div>
+
+        <div id="rcRuleBanner" class="rule-banner"></div>
+        <div id="rcItemsContainer"></div>
+        <div id="rcTotalsContainer"></div>
+
+        <div id="rcRemarkSection" class="remark-section">
+          <div class="remark-label">顾客备注（选填）</div>
+          <textarea id="remarkInput" class="remark-input" maxlength="200" placeholder="可填写您的抖音号/微信号、口味偏好或特殊说明..." oninput="onRemarkInput(this.value)"></textarea>
+          <div id="remarkStatic" class="remark-static hidden"></div>
+        </div>
+
+        <div class="receipt-footer-note">
+          <div>· 不接急单，下单后 2-3 天发货</div>
+          <div>· 到货需及时签收，未及时签收导致冰融化概不负责</div>
+          <div>· 体型较大较长的冰运输途中易断，完美主义者慎拍</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 清单页底部按钮 -->
+    <div id="summaryBottomActions" class="bottom-actions hidden">
+      <div class="action-row">
+        <div class="btn-secondary" onclick="backToOrder()">继续加菜</div>
+        <div class="btn-copy" onclick="copyOrderText()">复制文字清单</div>
+        <div class="btn-primary" onclick="toggleCleanMode()">一键纯净截图</div>
+      </div>
+    </div>
+
+    <!-- ========== 购前须知弹窗（一进页面即弹出） ========== -->
+    <div id="noticeModal" class="modal-mask">
+      <div class="notice-modal">
+        <div id="noticeTitle" class="notice-modal-title"></div>
+        <div id="noticeShop" class="notice-modal-shop"></div>
+        <div id="noticeList" class="notice-list"></div>
+        <div class="notice-modal-tip">选好商品后，点击底部「选好了 · 去截图清单」，把清单页截图发给店主即可下单，无需线上付款~</div>
+        <div class="notice-confirm-btn" onclick="closeNoticeModal()">我知道了，开始点单</div>
+      </div>
+    </div>
+
+    <!-- ========== 购物车抽屉 ========== -->
+    <div id="cartDrawerModal" class="modal-mask bottom-align hidden" onclick="closeCartDrawer()">
+      <div class="cart-drawer" onclick="event.stopPropagation()">
+        <div class="drawer-header flex-between">
+          <div class="flex-row">
+            <span class="drawer-title">已选购物清单</span>
+            <span id="drawerCount" class="drawer-count"></span>
+          </div>
+          <div class="clear-btn" onclick="confirmClearCart()">清空</div>
+        </div>
+        <div id="drawerList" class="drawer-list"></div>
+        <div class="drawer-footer flex-between">
+          <div>
+            <div id="drawerSum" class="drawer-sum"></div>
+            <div id="drawerDryIce" class="drawer-dryice"></div>
+          </div>
+          <div class="drawer-go-btn" onclick="goToSummary()">生成截图清单 ›</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== 商品详情弹窗 ========== -->
+    <div id="detailModal" class="modal-mask hidden" onclick="closeDetail()">
+      <div class="detail-modal" onclick="event.stopPropagation()">
+        <div class="detail-close" onclick="closeDetail()">✕</div>
+        <div id="detailImgWrap" class="detail-img-wrap"></div>
+        <div class="detail-body">
+          <div id="detailCatTag" class="detail-cat-tag"></div>
+          <div id="detailTitle" class="detail-title"></div>
+          <div class="detail-remark-box">
+            <strong>商品备注：</strong><span id="detailRemark"></span>
+          </div>
+          <div class="flex-between">
+            <div id="detailPrice" class="dish-price"></div>
+            <div id="detailStepper" class="stepper"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast 提示 -->
+    <div id="toast" class="toast"></div>
+  </div>
+
+  <script src="./menu.js"></script>
+  <script>
+    const SHOP = window.SHOP_INFO;
+    const CATEGORIES = window.MENU_CATEGORIES;
+
+    // 建立索引表
+    const ITEM_MAP = {};
+    const ALL_ITEMS = [];
+    CATEGORIES.forEach((cat) => {
+      cat.items.forEach((item) => {
+        const enriched = {
+          ...item,
+          categoryId: cat.id,
+          categoryName: cat.name,
+          categoryShort: cat.shortName,
+          categoryIcon: cat.icon,
+          accentColor: cat.accentColor,
+          bgColor: cat.bgColor
+        };
+        ITEM_MAP[item.id] = enriched;
+        ALL_ITEMS.push(enriched);
+      });
+    });
+
+    // 状态（每次重新打开网页均自动从空购物车开始）
+    const state = {
+      activeCategoryId: CATEGORIES[0].id,
+      searchKeyword: '',
+      cart: {},
+      orderRemark: '',
+      orderTime: '',
+      view: 'order', // 'order' | 'summary'
+      cleanMode: false,
+      detailItemId: null
+    };
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2000);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function formatPrice(num) {
+      const rounded = Math.round(num * 100) / 100;
+      return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(2).replace(/0$/, '');
+    }
+
+    function formatNowTime() {
+      const d = new Date();
+      const pad = (n) => (n < 10 ? '0' + n : '' + n);
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function summarizeCart() {
+      const items = [];
+      let totalCount = 0;
+      let subtotalCents = 0;
+      const categoryCounts = {};
+
+      CATEGORIES.forEach((cat) => {
+        categoryCounts[cat.id] = 0;
+        cat.items.forEach((item) => {
+          const qty = Number(state.cart[item.id] || 0);
+          if (qty > 0) {
+            const lineCents = Math.round(item.price * 100) * qty;
+            subtotalCents += lineCents;
+            totalCount += qty;
+            categoryCounts[cat.id] += qty;
+            items.push({
+              ...ITEM_MAP[item.id],
+              qty,
+              priceText: formatPrice(item.price),
+              lineTotalText: formatPrice(lineCents / 100)
+            });
+          }
+        });
+      });
+
+      const subtotal = subtotalCents / 100;
+      const { minAmount, dryIceFee, freeDryIceCount } = SHOP.rules;
+      const meetsCountRule = totalCount >= freeDryIceCount;
+      const meetsAmountRule = subtotal >= minAmount;
+      const meetsAnyRule = meetsCountRule || meetsAmountRule;
+
+      let activeRule = 'none';
+      let actualDryIceFee = 0;
+      let ruleHint = '';
+
+      if (totalCount === 0) {
+        ruleHint = `满${minAmount}元起买(干冰+${dryIceFee}元) 或 满${freeDryIceCount}个起买(包干冰)`;
+      } else if (meetsCountRule) {
+        activeRule = 'count30';
+        actualDryIceFee = 0;
+        ruleHint = `已满${freeDryIceCount}个，享包干冰优惠！（运费自理）`;
+      } else if (meetsAmountRule) {
+        activeRule = 'money60';
+        actualDryIceFee = dryIceFee;
+        ruleHint = `已满${minAmount}元(干冰+${dryIceFee}元)；再选${freeDryIceCount - totalCount}个可享包干冰`;
+      } else {
+        ruleHint = `还差¥${formatPrice(minAmount - subtotal)}可起买(干冰+¥${dryIceFee})，或再选${freeDryIceCount - totalCount}个包干冰`;
+      }
+
+      const grandTotal = (subtotalCents + actualDryIceFee * 100) / 100;
+
+      return {
+        items,
+        totalCount,
+        subtotalText: formatPrice(subtotal),
+        dryIceFeeText: formatPrice(actualDryIceFee),
+        grandTotalText: formatPrice(grandTotal),
+        meetsAnyRule,
+        activeRule,
+        ruleHint,
+        categoryCounts
+      };
+    }
+
+    function initStaticUI() {
+      document.title = `${SHOP.name}自助点单`;
+      document.getElementById('shopName').textContent = SHOP.name;
+      document.getElementById('shopSub').textContent = `${SHOP.account} · ${SHOP.subtitle}`;
+      document.getElementById('shopAvatar').src = SHOP.avatar;
+
+      document.getElementById('noticeTitle').textContent = SHOP.noticeTitle;
+      document.getElementById('noticeShop').textContent = SHOP.account;
+      document.getElementById('noticeList').innerHTML = SHOP.notices
+        .map((n, i) => `
+          <div class="notice-item ${n.highlight ? 'highlight' : ''}">
+            <span class="notice-dot">${i + 1}.</span>
+            <span>${escapeHtml(n.text)}</span>
+          </div>
+        `).join('');
+
+      document.getElementById('rcShopName').textContent = SHOP.name;
+      document.getElementById('rcAccount').textContent = SHOP.account;
+    }
+
+    function renderSidebar(summary) {
+      const sidebar = document.getElementById('catSidebar');
+      if (state.searchKeyword) {
+        sidebar.classList.add('hidden');
+        return;
+      }
+      sidebar.classList.remove('hidden');
+      sidebar.innerHTML = CATEGORIES.map((cat) => {
+        const active = cat.id === state.activeCategoryId;
+        const count = summary.categoryCounts[cat.id] || 0;
+        return `
+          <div class="cat-item ${active ? 'active' : ''}" onclick="selectCategory('${cat.id}')">
+            ${active ? '<div class="cat-active-bar"></div>' : ''}
+            <img class="cat-icon" src="${cat.icon}" alt="" />
+            <span class="cat-name">${escapeHtml(cat.shortName)}</span>
+            <span class="cat-sub">${cat.items.length}款</span>
+            ${count > 0 ? `<div class="cat-badge">${count}</div>` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderDishCard(item, showCatPill) {
+      const qty = state.cart[item.id] || 0;
+      const thumbHtml = item.image
+        ? `<img class="dish-thumb" src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name)}" />`
+        : `<div class="dish-placeholder" style="background-color:${item.bgColor};">
+             <img class="dish-placeholder-icon" src="${item.categoryIcon}" alt="" />
+             <span class="dish-placeholder-tag" style="color:${item.accentColor};">${escapeHtml(item.categoryShort)}</span>
+           </div>`;
+
+      return `
+        <div class="dish-card">
+          <div class="dish-thumb-wrap" onclick="openDetail('${item.id}')">${thumbHtml}</div>
+          <div class="dish-info">
+            <div class="dish-name" onclick="openDetail('${item.id}')">
+              ${escapeHtml(item.name)}
+              ${showCatPill ? `<span class="dish-cat-pill" style="background-color:${item.bgColor};color:${item.accentColor};">${escapeHtml(item.categoryShort)}</span>` : ''}
+            </div>
+            <div class="dish-remark" onclick="openDetail('${item.id}')">${escapeHtml(item.remark)}</div>
+            <div class="dish-bottom flex-between">
+              <div class="dish-price">
+                <span class="price-symbol">¥</span>
+                <span class="price-num">${formatPrice(item.price)}</span>
+                <span class="price-unit">/${escapeHtml(item.unit)}</span>
+              </div>
+              <div class="stepper">
+                ${qty > 0 ? `<div class="step-btn minus" onclick="changeQty('${item.id}', -1)">−</div><span class="step-num">${qty}</span>` : ''}
+                <div class="step-btn plus" onclick="changeQty('${item.id}', 1)">+</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderDishes() {
+      const container = document.getElementById('dishScroll');
+      if (state.searchKeyword) {
+        const kw = state.searchKeyword.toLowerCase();
+        const matches = ALL_ITEMS.filter((it) =>
+          it.name.toLowerCase().includes(kw) ||
+          (it.remark && it.remark.toLowerCase().includes(kw)) ||
+          it.categoryName.toLowerCase().includes(kw)
+        );
+        container.innerHTML = `
+          <div class="section-header">
+            <span class="section-title">搜索结果</span>
+            <span class="section-sub">共找到 ${matches.length} 款</span>
+          </div>
+          ${matches.length === 0
+            ? `<div class="empty-search">没有找到“${escapeHtml(state.searchKeyword)}”相关商品哦~</div>`
+            : `<div class="dish-list">${matches.map((it) => renderDishCard(it, true)).join('')}</div>`}
+        `;
+        return;
+      }
+
+      const cat = CATEGORIES.find((c) => c.id === state.activeCategoryId) || CATEGORIES[0];
+      const list = cat.items.map((it) => ITEM_MAP[it.id]);
+      container.innerHTML = `
+        <div class="section-header">
+          <div class="flex-row">
+            <span class="section-title">${escapeHtml(cat.name)}</span>
+            <span class="section-badge" style="background-color:${cat.bgColor};color:${cat.accentColor};">${escapeHtml(cat.badge)}</span>
+          </div>
+          <span class="section-sub">共 ${list.length} 款</span>
+        </div>
+        <div class="dish-list">${list.map((it) => renderDishCard(it, false)).join('')}</div>
+      `;
+    }
+
+    function renderCartBar(summary) {
+      const strip = document.getElementById('ruleStrip');
+      strip.textContent = summary.ruleHint;
+      strip.className = 'rule-strip' + (summary.meetsAnyRule ? ' rule-met' : '');
+
+      const iconWrap = document.getElementById('cartIconWrap');
+      const badge = document.getElementById('cartCountBadge');
+      const mainPrice = document.getElementById('cartMainPrice');
+      const subTip = document.getElementById('cartSubTip');
+      const btn = document.getElementById('checkoutBtn');
+
+      if (summary.totalCount > 0) {
+        iconWrap.classList.add('has-items');
+        badge.classList.remove('hidden');
+        badge.textContent = summary.totalCount;
+        mainPrice.innerHTML = `<div class="cart-total-row"><span class="cart-total-label">合计 </span><span class="cart-total-symbol">¥</span><span class="cart-total-num">${summary.grandTotalText}</span></div>`;
+        if (summary.activeRule === 'count30') {
+          subTip.textContent = `商品¥${summary.subtotalText} · 包干冰 · 运费自理`;
+        } else if (summary.activeRule === 'money60') {
+          subTip.textContent = `商品¥${summary.subtotalText} + 干冰¥${summary.dryIceFeeText} · 运费自理`;
+        } else {
+          subTip.textContent = `商品¥${summary.subtotalText}（共${summary.totalCount}件，点此查看明细）`;
+        }
+        btn.className = 'checkout-btn active';
+      } else {
+        iconWrap.classList.remove('has-items');
+        badge.classList.add('hidden');
+        mainPrice.innerHTML = '<div class="cart-empty-text">还没有挑选冰冰哦~</div>';
+        subTip.textContent = '点右侧 + 号加入购物车';
+        btn.className = 'checkout-btn disabled';
+      }
+    }
+
+    function renderCartDrawer(summary) {
+      const modal = document.getElementById('cartDrawerModal');
+      if (modal.classList.contains('hidden')) return;
+      if (summary.totalCount === 0) {
+        modal.classList.add('hidden');
+        return;
+      }
+      document.getElementById('drawerCount').textContent = `（共 ${summary.totalCount} 件）`;
+      document.getElementById('drawerList').innerHTML = summary.items.map((item) => `
+        <div class="drawer-item flex-between">
+          <div style="flex:1;padding-right:10px;">
+            <div class="drawer-item-name">${escapeHtml(item.name)}</div>
+            <div class="drawer-item-meta">¥${item.priceText}/${escapeHtml(item.unit)} · 小计 ¥${item.lineTotalText}</div>
+          </div>
+          <div class="stepper">
+            <div class="step-btn minus" onclick="changeQty('${item.id}', -1)">−</div>
+            <span class="step-num">${item.qty}</span>
+            <div class="step-btn plus" onclick="changeQty('${item.id}', 1)">+</div>
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('drawerSum').textContent = `商品小计：¥${summary.subtotalText}`;
+      const dryEl = document.getElementById('drawerDryIce');
+      if (summary.activeRule === 'money60') {
+        dryEl.textContent = `另含干冰费 ¥${summary.dryIceFeeText}，合计 ¥${summary.grandTotalText}`;
+        dryEl.className = 'drawer-dryice';
+      } else if (summary.activeRule === 'count30') {
+        dryEl.textContent = '已满30个，免干冰费！';
+        dryEl.className = 'drawer-dryice ok';
+      } else {
+        dryEl.textContent = '暂未满起买标准';
+        dryEl.className = 'drawer-dryice';
+      }
+    }
+
+    function renderDetailModal() {
+      if (!state.detailItemId) return;
+      const item = ITEM_MAP[state.detailItemId];
+      if (!item) return;
+      const qty = state.cart[item.id] || 0;
+
+      document.getElementById('detailImgWrap').innerHTML = item.image
+        ? `<img class="detail-img" src="${escapeHtml(item.image)}" alt="" />`
+        : `<div class="detail-placeholder" style="background-color:${item.bgColor};">
+             <img class="detail-placeholder-icon" src="${item.categoryIcon}" alt="" />
+             <span class="detail-placeholder-text" style="color:${item.accentColor};">${escapeHtml(item.categoryName)}</span>
+           </div>`;
+
+      const catTag = document.getElementById('detailCatTag');
+      catTag.textContent = item.categoryName;
+      catTag.style.backgroundColor = item.bgColor;
+      catTag.style.color = item.accentColor;
+
+      document.getElementById('detailTitle').textContent = item.name;
+      document.getElementById('detailRemark').textContent = item.remark || '手工现做，口感独特';
+      document.getElementById('detailPrice').innerHTML = `<span class="price-symbol">¥</span><span class="price-num large">${formatPrice(item.price)}</span><span class="price-unit">/${escapeHtml(item.unit)}</span>`;
+      document.getElementById('detailStepper').innerHTML = `
+        ${qty > 0 ? `<div class="step-btn minus lg" onclick="changeQty('${item.id}', -1)">−</div><span class="step-num">${qty}</span>` : ''}
+        <div class="step-btn plus lg" onclick="changeQty('${item.id}', 1)">+</div>
+      `;
+    }
+
+    function renderSummary(summary) {
+      if (state.view !== 'summary') return;
+      const viewEl = document.getElementById('summaryView');
+      const topTip = document.getElementById('summaryTopTip');
+      const exitBar = document.getElementById('exitCleanBar');
+      const bottomActions = document.getElementById('summaryBottomActions');
+      const remarkInput = document.getElementById('remarkInput');
+      const remarkStatic = document.getElementById('remarkStatic');
+      const remarkSection = document.getElementById('rcRemarkSection');
+
+      document.getElementById('rcTime').textContent = `点单时间：${state.orderTime}`;
+
+      if (state.cleanMode) {
+        viewEl.classList.add('clean-mode');
+        topTip.classList.add('hidden');
+        exitBar.classList.remove('hidden');
+        bottomActions.classList.add('hidden');
+        remarkInput.classList.add('hidden');
+        remarkStatic.classList.remove('hidden');
+        remarkStatic.textContent = state.orderRemark.trim() || '无';
+      } else {
+        viewEl.classList.remove('clean-mode');
+        topTip.classList.remove('hidden');
+        exitBar.classList.add('hidden');
+        bottomActions.classList.toggle('hidden', summary.items.length === 0);
+        remarkInput.classList.remove('hidden');
+        remarkStatic.classList.add('hidden');
+      }
+
+      const banner = document.getElementById('rcRuleBanner');
+      banner.className = 'rule-banner ' + (summary.meetsAnyRule ? 'met' : 'unmet');
+      if (summary.activeRule === 'count30') {
+        banner.textContent = '✅ 已满足「30个起买 · 包干冰」规则（运费自理）';
+      } else if (summary.activeRule === 'money60') {
+        banner.textContent = '✅ 已满足「60元起买 · 干冰+15元」规则（运费自理）';
+      } else {
+        banner.textContent = `⚠️ 提示：${summary.ruleHint}`;
+      }
+
+      const itemsContainer = document.getElementById('rcItemsContainer');
+      const totalsContainer = document.getElementById('rcTotalsContainer');
+
+      if (summary.items.length === 0) {
+        itemsContainer.innerHTML = `
+          <div style="text-align:center;padding:36px 10px;">
+            <div style="color:#9E8775;margin-bottom:14px;">清单已清空，回去挑选商品吧~</div>
+            <div style="display:inline-block;background:#FF6B81;color:#FFF;padding:9px 24px;border-radius:999px;font-weight:600;cursor:pointer;" onclick="backToOrder()">返回菜单</div>
+          </div>
+        `;
+        totalsContainer.innerHTML = '';
+        remarkSection.classList.add('hidden');
+        return;
+      }
+
+      remarkSection.classList.remove('hidden');
+      itemsContainer.innerHTML = `
+        <div class="table-head flex-between">
+          <span class="col-name">商品明细</span>
+          <span class="col-qty">数量</span>
+          <span class="col-total">小计</span>
+        </div>
+        ${summary.items.map((item, idx) => `
+          <div class="table-row flex-between">
+            <div class="col-name">
+              <div class="row-title">${idx + 1}. ${escapeHtml(item.name)}</div>
+              <div class="row-unit-price">¥${item.priceText}/${escapeHtml(item.unit)}</div>
+            </div>
+            <div class="col-qty">
+              ${state.cleanMode
+                ? `<span class="clean-qty">× ${item.qty}</span>`
+                : `<div class="stepper">
+                     <div class="step-btn minus sm" onclick="changeQty('${item.id}', -1)">−</div>
+                     <span class="step-num">${item.qty}</span>
+                     <div class="step-btn plus sm" onclick="changeQty('${item.id}', 1)">+</div>
+                   </div>`}
+            </div>
+            <div class="col-total">¥${item.lineTotalText}</div>
+          </div>
+        `).join('')}
+      `;
+
+      let dryHtml = '<span class="sum-val warn">未满起买标准</span>';
+      if (summary.activeRule === 'count30') {
+        dryHtml = '<span class="sum-val free">¥0（满30个包干冰）</span>';
+      } else if (summary.activeRule === 'money60') {
+        dryHtml = `<span class="sum-val fee">+¥${summary.dryIceFeeText}</span>`;
+      }
+
+      totalsContainer.innerHTML = `
+        <div class="totals-section">
+          <div class="sum-row flex-between"><span class="sum-label">商品件数</span><span class="sum-val">共 ${summary.totalCount} 件</span></div>
+          <div class="sum-row flex-between"><span class="sum-label">商品小计</span><span class="sum-val">¥${summary.subtotalText}</span></div>
+          <div class="sum-row flex-between"><span class="sum-label">干冰费用</span>${dryHtml}</div>
+          <div class="grand-total-row flex-between">
+            <div><span class="grand-label">最终总价</span><span class="grand-freight">（运费自理）</span></div>
+            <div class="grand-price"><span class="grand-symbol">¥</span><span class="grand-num">${summary.grandTotalText}</span></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAll() {
+      const summary = summarizeCart();
+      renderSidebar(summary);
+      renderDishes();
+      renderCartBar(summary);
+      renderCartDrawer(summary);
+      renderDetailModal();
+      renderSummary(summary);
+    }
+
+    /* ========== 交互动作 ========== */
+    function openNoticeModal() {
+      document.getElementById('noticeModal').classList.remove('hidden');
+    }
+
+    function closeNoticeModal() {
+      document.getElementById('noticeModal').classList.add('hidden');
+    }
+
+    function selectCategory(id) {
+      state.activeCategoryId = id;
+      renderAll();
+      document.getElementById('dishScroll').scrollTop = 0;
+    }
+
+    function onSearchInput(val) {
+      state.searchKeyword = (val || '').trim();
+      document.getElementById('searchClear').classList.toggle('hidden', !state.searchKeyword);
+      renderAll();
+    }
+
+    function clearSearch() {
+      document.getElementById('searchInput').value = '';
+      onSearchInput('');
+    }
+
+    function changeQty(id, delta) {
+      const next = (state.cart[id] || 0) + delta;
+      if (next <= 0) {
+        delete state.cart[id];
+      } else {
+        state.cart[id] = next;
+      }
+      renderAll();
+    }
+
+    function toggleCartDrawer() {
+      const summary = summarizeCart();
+      if (summary.totalCount === 0) {
+        showToast('购物车还是空的哦~');
+        return;
+      }
+      const modal = document.getElementById('cartDrawerModal');
+      modal.classList.toggle('hidden');
+      renderCartDrawer(summary);
+    }
+
+    function closeCartDrawer() {
+      document.getElementById('cartDrawerModal').classList.add('hidden');
+    }
+
+    function confirmClearCart() {
+      if (window.confirm('确定要清空已挑选的全部商品吗？')) {
+        state.cart = {};
+        closeCartDrawer();
+        renderAll();
+      }
+    }
+
+    function openDetail(id) {
+      state.detailItemId = id;
+      document.getElementById('detailModal').classList.remove('hidden');
+      renderDetailModal();
+    }
+
+    function closeDetail() {
+      state.detailItemId = null;
+      document.getElementById('detailModal').classList.add('hidden');
+    }
+
+    function goToSummary() {
+      const summary = summarizeCart();
+      if (summary.totalCount === 0) {
+        showToast('请先挑选商品再查看清单');
+        return;
+      }
+      closeCartDrawer();
+      state.view = 'summary';
+      state.cleanMode = false;
+      state.orderTime = formatNowTime();
+      document.getElementById('orderView').classList.add('hidden');
+      document.getElementById('summaryView').classList.remove('hidden');
+      document.getElementById('summaryView').scrollTop = 0;
+      renderAll();
+    }
+
+    function backToOrder() {
+      state.view = 'order';
+      state.cleanMode = false;
+      document.getElementById('summaryView').classList.add('hidden');
+      document.getElementById('summaryBottomActions').classList.add('hidden');
+      document.getElementById('orderView').classList.remove('hidden');
+      renderAll();
+    }
+
+    function onRemarkInput(val) {
+      state.orderRemark = val || '';
+    }
+
+    function toggleCleanMode() {
+      state.cleanMode = !state.cleanMode;
+      renderAll();
+      if (state.cleanMode) {
+        showToast('现在可以直接手机截图发给店主啦~');
+      }
+    }
+
+    function copyOrderText() {
+      const summary = summarizeCart();
+      const lines = [
+        `【${SHOP.name} 点单清单】`,
+        `时间：${state.orderTime}`,
+        '--------------------'
+      ];
+      summary.items.forEach((item, idx) => {
+        lines.push(`${idx + 1}. ${item.name}  ¥${item.priceText}/${item.unit} × ${item.qty} = ¥${item.lineTotalText}`);
+      });
+      lines.push('--------------------');
+      lines.push(`商品共 ${summary.totalCount} 件，商品小计：¥${summary.subtotalText}`);
+      if (summary.activeRule === 'count30') {
+        lines.push('干冰费：¥0（已满30个包干冰）');
+      } else if (summary.activeRule === 'money60') {
+        lines.push(`干冰费：+¥${summary.dryIceFeeText}（满60元起买）`);
+      } else {
+        lines.push('干冰费：未满起买标准（60元起买+15元干冰，或30个起买包干冰）');
+      }
+      lines.push(`合计应付：¥${summary.grandTotalText}（运费自理）`);
+      if (state.orderRemark.trim()) {
+        lines.push(`顾客备注：${state.orderRemark.trim()}`);
+      }
+      const text = lines.join('\n');
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          showToast('清单已复制，可直接粘贴发给店主~');
+        }).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('清单已复制，可直接粘贴发给店主~');
+      } catch (e) {
+        showToast('复制失败，请直接截图发给店主~');
+      }
+      document.body.removeChild(ta);
+    }
+
+    // 启动初始化
+    initStaticUI();
+    renderAll();
+  </script>
+</body>
+</html>
